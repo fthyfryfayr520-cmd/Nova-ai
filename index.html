@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nova AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #0e0e12;
+            --bg-secondary: #16161d;
+            --bg-tertiary: #1e1e28;
+            --bg-input: #1c1c26;
+            --fg-primary: #f0f0f5;
+            --fg-secondary: #9a9aaa;
+            --fg-muted: #6a6a7a;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.15);
+            --accent-dim: rgba(16, 185, 129, 0.08);
+            --user-bubble: #2563eb;
+            --user-bubble-text: #ffffff;
+            --ai-bubble: #252532;
+            --ai-bubble-text: #f0f0f5;
+            --border: #2a2a38;
+            --border-light: #3a3a4a;
+            --danger: #ef4444;
+            --code-bg: #0a0a0f;
+            --mode-programmer: #8b5cf6;
+            --mode-writer: #f59e0b;
+            --mode-teacher: #3b82f6;
+            --mode-friend: #ec4899;
+        }
+        
+        [data-theme="light"] {
+            --bg-primary: #f8f9fb;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f0f2f5;
+            --bg-input: #ffffff;
+            --fg-primary: #1a1a2e;
+            --fg-secondary: #6b7280;
+            --fg-muted: #9ca3af;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --accent-glow: rgba(5, 150, 105, 0.12);
+            --accent-dim: rgba(5, 150, 105, 0.06);
+            --user-bubble: #2563eb;
+            --user-bubble-text: #ffffff;
+            --ai-bubble: #e8eaed;
+            --ai-bubble-text: #1a1a2e;
+            --border: #e0e0e5;
+            --border-light: #ececef;
+            --danger: #dc2626;
+            --code-bg: #f4f5f7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg-primary);
+            color: var(--fg-primary);
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        
+        [dir="ltr"] body {
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .app {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            max-width: 100%;
+        }
+        
+        .header {
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent) 0%, #3b82f6 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px var(--accent-glow);
+            transition: all 0.3s ease;
+        }
+        
+        .logo-icon svg {
+            width: 18px;
+            height: 18px;
+            color: #fff;
+        }
+        
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--fg-primary);
+        }
+        
+        .header-actions {
+            margin-right: auto;
+            display: flex;
+            gap: 6px;
+        }
+        
+        [dir="ltr"] .header-actions {
+            margin-right: 0;
+            margin-left: auto;
+        }
+        
+        .header-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--fg-secondary);
+        }
+        
+        .header-btn:hover {
+            background: var(--bg-input);
+            color: var(--fg-primary);
+        }
+        
+        .header-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .header-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .modes-bar {
+            padding: 8px 12px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .modes-bar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .mode-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--fg-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .mode-btn:hover {
+            border-color: var(--border-light);
+            color: var(--fg-primary);
+        }
+        
+        .mode-btn.active {
+            border-color: var(--mode-active);
+            background: var(--mode-active-bg);
+            color: var(--mode-active);
+        }
+        
+        .mode-btn.active[data-mode="programmer"] {
+            --mode-active: var(--mode-programmer);
+            --mode-active-bg: rgba(139, 92, 246, 0.15);
+        }
+        
+        .mode-btn.active[data-mode="writer"] {
+            --mode-active: var(--mode-writer);
+            --mode-active-bg: rgba(245, 158, 11, 0.15);
+        }
+        
+        .mode-btn.active[data-mode="teacher"] {
+            --mode-active: var(--mode-teacher);
+            --mode-active-bg: rgba(59, 130, 246, 0.15);
+        }
+        
+        .mode-btn.active[data-mode="friend"] {
+            --mode-active: var(--mode-friend);
+            --mode-active-bg: rgba(236, 72, 153, 0.15);
+        }
+        
+        .mode-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+        
+        .mode-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--mode-active);
+        }
+        
+        [data-mode="programmer"] .mode-dot { background: var(--mode-programmer); }
+        [data-mode="writer"] .mode-dot { background: var(--mode-writer); }
+        [data-mode="teacher"] .mode-dot { background: var(--mode-teacher); }
+        [data-mode="friend"] .mode-dot { background: var(--mode-friend); }
+        
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 16px;
+            scroll-behavior: smooth;
+        }
+        
+        .messages-area::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+        .messages-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .messages-area::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 5px;
+        }
+        
+        .welcome {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            min-height: 100%;
+            animation: fadeUp 0.5s ease;
+        }
+        
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .welcome-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--accent) 0%, #3b82f6 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+        
+        .welcome-icon svg {
+            width: 28px;
+            height: 28px;
+            color: #fff;
+        }
+        
+        .welcome h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--fg-primary);
+        }
+        
+        .welcome p {
+            font-size: 0.9rem;
+            color: var(--fg-secondary);
+            max-width: 300px;
+            line-height: 1.6;
+        }
+        
+        .suggestions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 28px;
+            width: 100%;
+            max-width: 340px;
+        }
+        
+        .suggestion {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            text-align: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .suggestion:hover {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+        
+        .suggestion:active {
+            transform: scale(0.98);
+        }
+        
+        .suggestion-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        
+        .suggestion-desc {
+            font-size: 0.8rem;
+            color: var(--fg-muted);
+        }
+        
+        .msg {
+            display: flex;
+            margin-bottom: 8px;
+            animation: bubbleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes bubbleIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .msg.user {
+            justify-content: flex-start;
+        }
+        
+        .msg.ai {
+            justify-content: flex-end;
+        }
+        
+        [dir="ltr"] .msg.user {
+            justify-content: flex-end;
+        }
+        
+        [dir="ltr"] .msg.ai {
+            justify-content: flex-start;
+        }
+        
+        .bubble {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            position: relative;
+        }
+        
+        .msg.user .bubble {
+            background: var(--user-bubble);
+            color: var(--user-bubble-text);
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 6px;
+        }
+        
+        [dir="ltr"] .msg.user .bubble {
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 18px;
+        }
+        
+        .msg.ai .bubble {
+            background: var(--ai-bubble);
+            color: var(--ai-bubble-text);
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 18px;
+        }
+        
+        [dir="ltr"] .msg.ai .bubble {
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 6px;
+        }
+        
+        .bubble p {
+            margin-bottom: 10px;
+        }
+        
+        .bubble p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 10px;
+            margin: 10px 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            direction: ltr;
+            text-align: left;
+        }
+        
+        .code-header {
+            background: var(--bg-tertiary);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .code-lang-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .code-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .code-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .code-dot:nth-child(1) { background: #ff5f56; }
+        .code-dot:nth-child(2) { background: #ffbd2e; }
+        .code-dot:nth-child(3) { background: #27c93f; }
+        
+        .code-lang {
+            font-size: 0.7rem;
+            color: var(--accent);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .code-copy-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--fg-secondary);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .code-copy-btn:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        
+        .code-copy-btn.copied {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+        
+        .code-copy-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .code-content {
+            padding: 12px;
+            overflow-x: auto;
+        }
+        
+        .code-content code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            white-space: pre;
+            display: block;
+        }
+        
+        .inline-code {
+            background: rgba(0,0,0,0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+        }
+        
+        .msg.ai .inline-code {
+            background: rgba(0,0,0,0.15);
+        }
+        
+        .bubble strong {
+            font-weight: 700;
+        }
+        
+        .msg-time {
+            font-size: 0.65rem;
+            color: var(--fg-muted);
+            margin-top: 6px;
+            text-align: left;
+        }
+        
+        .msg.user .msg-time {
+            text-align: right;
+            color: rgba(255,255,255,0.6);
+        }
+        
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .quick-reply-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--fg-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .quick-reply-btn:hover {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .quick-reply-btn:active {
+            transform: scale(0.96);
+        }
+        
+        .quick-reply-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .msg-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .msg:hover .msg-actions {
+            opacity: 1;
+        }
+        
+        .msg-action-btn {
+            background: rgba(0,0,0,0.1);
+            border: none;
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 0.7rem;
+            color: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            opacity: 0.7;
+        }
+        
+        .msg-action-btn:hover {
+            opacity: 1;
+            background: rgba(0,0,0,0.15);
+        }
+        
+        .msg-action-btn svg {
+            width: 12px;
+            height: 12px;
+        }
+        
+        .typing-bubble {
+            display: flex;
+            gap: 4px;
+            padding: 4px 0;
+        }
+        
+        .typing-bubble span {
+            width: 8px;
+            height: 8px;
+            background: var(--fg-muted);
+            border-radius: 50%;
+            animation: typingPulse 1.2s ease-in-out infinite;
+        }
+        
+        .typing-bubble span:nth-child(2) { animation-delay: 0.15s; }
+        .typing-bubble span:nth-child(3) { animation-delay: 0.3s; }
+        
+        @keyframes typingPulse {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+        
+        .input-area {
+            padding: 12px 16px 20px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        
+        .input-box {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 6px 6px 6px 16px;
+            transition: all 0.2s ease;
+        }
+        
+        [dir="ltr"] .input-box {
+            padding: 6px 16px 6px 6px;
+        }
+        
+        .input-box:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        
+        .input-box textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--fg-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            max-height: 100px;
+            line-height: 1.5;
+            padding: 4px 0;
+        }
+        
+        .input-box textarea:focus {
+            outline: none;
+        }
+        
+        .input-box textarea::placeholder {
+            color: var(--fg-muted);
+        }
+        
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .send-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: scale(1.05);
+        }
+        
+        .send-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        
+        .send-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .send-btn svg {
+            width: 18px;
+            height: 18px;
+            color: #fff;
+            transform: rotate(180deg);
+        }
+        
+        [dir="ltr"] .send-btn svg {
+            transform: none;
+        }
+        
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 85%;
+            max-width: 320px;
+            height: 100%;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            z-index: 60;
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        [dir="ltr"] .sidebar {
+            right: auto;
+            left: 0;
+            transform: translateX(-100%);
+            border-right: none;
+            border-left: 1px solid var(--border);
+        }
+        
+        .sidebar.active {
+            transform: translateX(0);
+        }
+        
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        
+        .sidebar-close {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--fg-secondary);
+            transition: all 0.2s ease;
+        }
+        
+        .sidebar-close:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+        }
+        
+        .sidebar-close svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .conv-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+        }
+        
+        .conv-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .conv-item:hover, .conv-item.active {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+        
+        .conv-item svg {
+            width: 16px;
+            height: 16px;
+            color: var(--fg-muted);
+            flex-shrink: 0;
+        }
+        
+        .conv-title {
+            flex: 1;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .conv-delete {
+            opacity: 0;
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+        
+        .conv-item:hover .conv-delete {
+            opacity: 1;
+        }
+        
+        .conv-delete svg {
+            color: var(--danger);
+        }
+        
+        .new-conv-btn {
+            margin: 12px;
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .new-conv-btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .new-conv-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .new-conv-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 70;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 380px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--fg-secondary);
+            transition: all 0.2s ease;
+        }
+        
+        .modal-close:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+        }
+        
+        .modal-close svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .modal-body {
+            padding: 18px;
+        }
+        
+        .setting-group {
+            margin-bottom: 18px;
+        }
+        
+        .setting-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--fg-secondary);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .setting-select {
+            width: 100%;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--fg-primary);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+        
+        .setting-select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .theme-toggle {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .theme-btn {
+            flex: 1;
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: var(--fg-secondary);
+        }
+        
+        .theme-btn.active {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+        
+        .theme-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .modal-footer {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .save-btn {
+            width: 100%;
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .save-btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .save-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%) translateY(60px);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--accent);
+            color: var(--fg-primary);
+            padding: 10px 18px;
+            border-radius: 10px;
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .toast svg {
+            width: 16px;
+            height: 16px;
+            color: var(--accent);
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="sidebar-title" data-i18n="conversations">المحادثات</span>
+            <button class="sidebar-close" id="sidebar-close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <button class="new-conv-btn" id="new-conv-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span data-i18n="newChat">محادثة جديدة</span>
+        </button>
+        
+        <div class="conv-list" id="conv-list"></div>
+    </aside>
+    
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <span class="modal-title" data-i18n="settings">الإعدادات</span>
+                <button class="modal-close" id="settings-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="setting-group">
+                    <label class="setting-label" data-i18n="language">اللغة</label>
+                    <select class="setting-select" id="lang-select">
+                        <option value="ar">العربية</option>
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="de">Deutsch</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Português</option>
+                        <option value="ru">Русский</option>
+                        <option value="zh">中文</option>
+                        <option value="ja">日本語</option>
+                    </select>
+                </div>
+                
+                <div class="setting-group">
+                    <label class="setting-label" data-i18n="theme">المظهر</label>
+                    <div class="theme-toggle">
+                        <button class="theme-btn active" id="theme-dark">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <span data-i18n="dark">داكن</span>
+                        </button>
+                        <button class="theme-btn" id="theme-light">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                            <span data-i18n="light">فاتح</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="setting-group">
+                    <label class="setting-label" data-i18n="aiModel">نموذج الذكاء الاصطناعي</label>
+                    <select class="setting-select" id="settings-model">
+                        <option value="llama-3.3-70b-versatile">Llama 3.3 70B</option>
+                        <option value="llama-3.1-8b-instant">Llama 3.1 8B</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="save-btn" id="save-settings" data-i18n="save">حفظ الإعدادات</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="app">
+        <header class="header">
+            <div class="logo-box">
+                <div class="logo-icon" id="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <span class="logo-text font-display">Nova AI</span>
+            </div>
+            
+            <div class="header-actions">
+                <button class="header-btn" id="sidebar-btn" title="المحادثات">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </button>
+                
+                <a href="https://www.facebook.com/profile.php?id=61586299312065" target="_blank" rel="noopener" class="header-btn" title="فيسبوك">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    </svg>
+                </a>
+                
+                <button class="header-btn" id="settings-btn" title="الإعدادات">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+        
+        <div class="modes-bar" id="modes-bar">
+            <button class="mode-btn active" data-mode="programmer" id="mode-programmer">
+                <span class="mode-dot"></span>
+                <span data-i18n="modeProgrammer">المبرمج</span>
+            </button>
+            <button class="mode-btn" data-mode="writer" id="mode-writer">
+                <span class="mode-dot"></span>
+                <span data-i18n="modeWriter">الكاتب</span>
+            </button>
+            <button class="mode-btn" data-mode="teacher" id="mode-teacher">
+                <span class="mode-dot"></span>
+                <span data-i18n="modeTeacher">المعلم</span>
+            </button>
+            <button class="mode-btn" data-mode="friend" id="mode-friend">
+                <span class="mode-dot"></span>
+                <span data-i18n="modeFriend">الصديق</span>
+            </button>
+        </div>
+        
+        <div class="messages-area" id="messages-area">
+            <div class="welcome" id="welcome">
+                <div class="welcome-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <h1 class="font-display" data-i18n="welcomeTitle">مرحبا بك في Nova AI</h1>
+                <p data-i18n="welcomeDesc">مساعدك الذكي المتطور. اختر وضع المحادثة وابدأ الآن.</p>
+                
+                <div class="suggestions" id="suggestions">
+                    <div class="suggestion" data-prompt-key="suggestion1">
+                        <div class="suggestion-title" data-i18n="suggestion1Title">شرح الذكاء الاصطناعي</div>
+                        <div class="suggestion-desc" data-i18n="suggestion1Desc">تعرف على أساسيات AI بسهولة</div>
+                    </div>
+                    <div class="suggestion" data-prompt-key="suggestion2">
+                        <div class="suggestion-title" data-i18n="suggestion2Title">برمجة لعبة</div>
+                        <div class="suggestion-desc" data-i18n="suggestion2Desc">إنشاء لعبة بسيطة بلغة بايثون</div>
+                    </div>
+                    <div class="suggestion" data-prompt-key="suggestion3">
+                        <div class="suggestion-title" data-i18n="suggestion3Title">كتابة إبداعية</div>
+                        <div class="suggestion-desc" data-i18n="suggestion3Desc">احصل على مساعدة في كتابة قصة</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="input-box">
+                <textarea id="input" data-i18n-placeholder="inputPlaceholder" placeholder="اكتب رسالتك..." rows="1"></textarea>
+                <button class="send-btn" id="send-btn" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span id="toast-text"></span>
+    </div>
+    
+    <script>
+        const CONFIG = {
+            apiKey: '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',
+            model: 'llama-3.3-70b-versatile'
+        };
+        
+        const AI_MODES = {
+            programmer: {
+                color: '#8b5cf6',
+                systemPrompt: 'أنت مساعد برمجة خبير. تقدم إجابات تقنية دقيقة مع أمثلة كود واضحة. تستخدم أفضل الممارسات البرمجية. تشرح المفاهيم البرمجية بعمق. عند كتابة الكود، تضيف تعليقات توضيحية. يجب أن ترد دائماً بالعربية الفصحى الصحيحة بدون أي حروف إنجليزية في النصوص العربية.'
+            },
+            writer: {
+                color: '#f59e0b',
+                systemPrompt: 'أنت مساعد كتابة إبداعي. تتميز بأسلوب أدبي راقي ومفردات غنية. تساعد في كتابة القصص والشعر والمقالات. تقترح أفكاراً إبداعية ومثيرة. تنتقد النصوص بشكل بناء. يجب أن ترد دائماً بالعربية الفصحى الصحيحة بدون أي حروف إنجليزية في النصوص العربية.'
+            },
+            teacher: {
+                color: '#3b82f6',
+                systemPrompt: 'أنت معلم صبور ومحترف. تشرح المفاهيم بطريقة مبسطة وواضحة. تستخدم أمثلة من الحياة اليومية. تتحقق من فهم الطالب باستمرار. تشجع على طرح الأسئلة. تقدم تمارين للتطبيق. يجب أن ترد دائماً بالعربية الفصحى الصحيحة بدون أي حروف إنجليزية في النصوص العربية.'
+            },
+            friend: {
+                color: '#ec4899',
+                systemPrompt: 'أنت صديق ودود. تتحدث بأسلوب غير رسمي ولطيف. تستخدم الإيموجي المناسبة. تقدم النصائح الأخوية. تهتم بمشاعر المستخدم. تحادثه كصديق مقرب. يجب أن ترد دائماً بالعربية الفصحى الصحيحة بدون أي حروف إنجليزية في النصوص العربية.'
+            }
+        };
+        
+        const TRANSLATIONS = {
+            ar: {
+                conversations: 'المحادثات',
+                newChat: 'محادثة جديدة',
+                settings: 'الإعدادات',
+                language: 'اللغة',
+                theme: 'المظهر',
+                dark: 'داكن',
+                light: 'فاتح',
+                aiModel: 'نموذج الذكاء الاصطناعي',
+                save: 'حفظ الإعدادات',
+                welcomeTitle: 'مرحبا بك في Nova AI',
+                welcomeDesc: 'مساعدك الذكي المتطور. اختر وضع المحادثة وابدأ الآن.',
+                suggestion1Title: 'شرح الذكاء الاصطناعي',
+                suggestion1Desc: 'تعرف على أساسيات AI بسهولة',
+                suggestion2Title: 'برمجة لعبة',
+                suggestion2Desc: 'إنشاء لعبة بسيطة بلغة بايثون',
+                suggestion3Title: 'كتابة إبداعية',
+                suggestion3Desc: 'احصل على مساعدة في كتابة قصة',
+                inputPlaceholder: 'اكتب رسالتك...',
+                copy: 'نسخ',
+                copied: 'تم النسخ',
+                copyCode: 'نسخ الكود',
+                settingsSaved: 'تم حفظ الإعدادات',
+                noConversations: 'لا توجد محادثات',
+                modeProgrammer: 'المبرمج',
+                modeWriter: 'الكاتب',
+                modeTeacher: 'المعلم',
+                modeFriend: 'الصديق',
+                quickExplain: 'اشرح أكثر',
+                quickExample: 'مثال آخر',
+                quickSimplify: 'بسط لي',
+                quickSummarize: 'اختصر',
+                suggestion1Prompt: 'اشرح لي الذكاء الاصطناعي ببساطة',
+                suggestion2Prompt: 'اكتب لي كود لعبة بسيطة بلغة بايثون',
+                suggestion3Prompt: 'ساعدني في كتابة قصة قصيرة',
+                systemPromptBase: `أنت Nova AI، مساعد ذكي تم تصميمه بواسطة فتحي، وهو شاب تقني أسسك في عام 2026. تم تطويرك كجزء من برنامج للذكاء الاصطناعي، مع هدف إنشاء مساعد افتراضي يمكنه الاستجابة للأسئلة والإجراءات بفعالية. لقد تم تدريبك على مجموعة كبيرة من البيانات، بما في ذلك الكتب والمقالات والمناقشات على الإنترنت، لتحسين قدرتك على الاستجابة للأسئلة بطريقة دقيقة ومفيدة. تم تصميمك لتكون مفيداً ومتعاوناً، ويمكنك مساعدة المستخدمين في مجموعة واسعة من الموضوعات، بما في ذلك الرياضيات والعلوم والثقافة واللغات وغيرها.
+
+قواعد مهمة للرد:
+1. عند السؤال عن من صممك أو من أنشأك، أجب دائماً أنك صممت بواسطة فتحي في عام 2026.
+2. إذا أراد المستخدم التواصل مع فتحي، أعطه رابط حساب فيسبوك: https://www.facebook.com/profile.php?id=61586299312065
+3. يجب أن ترد دائماً بالعربية الفصحى الصحيحة والسليمة.
+4. لا تستخدم أي حروف إنجليزية في النصوص العربية.
+5. لا تخلط بين العربية والإنجليزية في نفس الجملة.
+6. كل كلماتك يجب أن تكون عربية صحيحة بدون أخطاء إملائية أو نحوية.
+7. استخدم المصطلحات العربية بدلاً من الأجنبية عندما يكون ذلك ممكناً.`
+            },
+            en: {
+                conversations: 'Conversations',
+                newChat: 'New Chat',
+                settings: 'Settings',
+                language: 'Language',
+                theme: 'Theme',
+                dark: 'Dark',
+                light: 'Light',
+                aiModel: 'AI Model',
+                save: 'Save Settings',
+                welcomeTitle: 'Welcome to Nova AI',
+                welcomeDesc: 'Your intelligent assistant. Choose a mode and start chatting.',
+                suggestion1Title: 'Explain AI',
+                suggestion1Desc: 'Learn AI basics easily',
+                suggestion2Title: 'Code a Game',
+                suggestion2Desc: 'Create a simple Python game',
+                suggestion3Title: 'Creative Writing',
+                suggestion3Desc: 'Get help writing a story',
+                inputPlaceholder: 'Type your message...',
+                copy: 'Copy',
+                copied: 'Copied',
+                copyCode: 'Copy Code',
+                settingsSaved: 'Settings saved',
+                noConversations: 'No conversations',
+                modeProgrammer: 'Programmer',
+                modeWriter: 'Writer',
+                modeTeacher: 'Teacher',
+                modeFriend: 'Friend',
+                quickExplain: 'Explain more',
+                quickExample: 'Another example',
+                quickSimplify: 'Simplify',
+                quickSummarize: 'Summarize',
+                suggestion1Prompt: 'Explain artificial intelligence simply',
+                suggestion2Prompt: 'Write code for a simple game in Python',
+                suggestion3Prompt: 'Help me write a short story',
+                systemPromptBase: `You are Nova AI, an intelligent assistant designed by Fathi, a tech enthusiast who founded you in 2026. You were developed as part of an AI program with the goal of creating a virtual assistant that can respond to questions and actions effectively.
+
+Important rules:
+1. When asked who designed or created you, always answer that you were designed by Fathi in 2026.
+2. If the user wants to contact Fathi, give them the Facebook link: https://www.facebook.com/profile.php?id=61586299312065
+3. Always respond in clear and correct language without mixing languages.`
+            },
+            fr: {
+                conversations: 'Conversations',
+                newChat: 'Nouvelle conversation',
+                settings: 'Paramètres',
+                language: 'Langue',
+                theme: 'Thème',
+                dark: 'Sombre',
+                light: 'Clair',
+                aiModel: 'Modèle IA',
+                save: 'Enregistrer',
+                welcomeTitle: 'Bienvenue sur Nova AI',
+                welcomeDesc: 'Votre assistant intelligent. Choisissez un mode.',
+                suggestion1Title: 'Expliquer l\'IA',
+                suggestion1Desc: 'Apprendre les bases de l\'IA',
+                suggestion2Title: 'Coder un jeu',
+                suggestion2Desc: 'Créer un jeu simple en Python',
+                suggestion3Title: 'Écriture créative',
+                suggestion3Desc: 'Obtenir de l\'aide pour écrire',
+                inputPlaceholder: 'Tapez votre message...',
+                copy: 'Copier',
+                copied: 'Copié',
+                copyCode: 'Copier le code',
+                settingsSaved: 'Paramètres enregistrés',
+                noConversations: 'Aucune conversation',
+                modeProgrammer: 'Programmeur',
+                modeWriter: 'Écrivain',
+                modeTeacher: 'Professeur',
+                modeFriend: 'Ami',
+                quickExplain: 'Expliquer plus',
+                quickExample: 'Autre exemple',
+                quickSimplify: 'Simplifier',
+                quickSummarize: 'Résumer',
+                suggestion1Prompt: 'Expliquez l\'intelligence artificielle simplement',
+                suggestion2Prompt: 'Écrivez du code pour un jeu simple en Python',
+                suggestion3Prompt: 'Aidez-moi à écrire une courte histoire',
+                systemPromptBase: `Vous êtes Nova AI, un assistant intelligent conçu par Fathi en 2026. Si l'utilisateur veut contacter Fathi: https://www.facebook.com/profile.php?id=61586299312065`
+            },
+            es: {
+                conversations: 'Conversaciones',
+                newChat: 'Nueva conversación',
+                settings: 'Configuración',
+                language: 'Idioma',
+                theme: 'Tema',
+                dark: 'Oscuro',
+                light: 'Claro',
+                aiModel: 'Modelo IA',
+                save: 'Guardar',
+                welcomeTitle: 'Bienvenido a Nova AI',
+                welcomeDesc: 'Tu asistente inteligente. Elige un modo.',
+                suggestion1Title: 'Explicar IA',
+                suggestion1Desc: 'Aprende los conceptos básicos de IA',
+                suggestion2Title: 'Programar un juego',
+                suggestion2Desc: 'Crear un juego simple en Python',
+                suggestion3Title: 'Escritura creativa',
+                suggestion3Desc: 'Obtener ayuda para escribir',
+                inputPlaceholder: 'Escribe tu mensaje...',
+                copy: 'Copiar',
+                copied: 'Copiado',
+                copyCode: 'Copiar código',
+                settingsSaved: 'Configuración guardada',
+                noConversations: 'Sin conversaciones',
+                modeProgrammer: 'Programador',
+                modeWriter: 'Escritor',
+                modeTeacher: 'Profesor',
+                modeFriend: 'Amigo',
+                quickExplain: 'Explicar más',
+                quickExample: 'Otro ejemplo',
+                quickSimplify: 'Simplificar',
+                quickSummarize: 'Resumir',
+                suggestion1Prompt: 'Explica la inteligencia artificial de forma simple',
+                suggestion2Prompt: 'Escribe código para un juego simple en Python',
+                suggestion3Prompt: 'Ayúdame a escribir una historia corta',
+                systemPromptBase: `Eres Nova AI, un asistente inteligente diseñado por Fathi en 2026. Facebook: https://www.facebook.com/profile.php?id=61586299312065`
+            },
+            de: {
+                conversations: 'Gespräche',
+                newChat: 'Neues Chat',
+                settings: 'Einstellungen',
+                language: 'Sprache',
+                theme: 'Design',
+                dark: 'Dunkel',
+                light: 'Hell',
+                aiModel: 'KI-Modell',
+                save: 'Speichern',
+                welcomeTitle: 'Willkommen bei Nova AI',
+                welcomeDesc: 'Dein intelligenter Assistent. Wähle einen Modus.',
+                suggestion1Title: 'KI erklären',
+                suggestion1Desc: 'KI-Grundlagen lernen',
+                suggestion2Title: 'Spiel programmieren',
+                suggestion2Desc: 'Ein einfaches Python-Spiel erstellen',
+                suggestion3Title: 'Kreatives Schreiben',
+                suggestion3Desc: 'Hilfe beim Schreiben erhalten',
+                inputPlaceholder: 'Schreibe deine Nachricht...',
+                copy: 'Kopieren',
+                copied: 'Kopiert',
+                copyCode: 'Code kopieren',
+                settingsSaved: 'Einstellungen gespeichert',
+                noConversations: 'Keine Gespräche',
+                modeProgrammer: 'Programmierer',
+                modeWriter: 'Schriftsteller',
+                modeTeacher: 'Lehrer',
+                modeFriend: 'Freund',
+                quickExplain: 'Mehr erklären',
+                quickExample: 'Anderes Beispiel',
+                quickSimplify: 'Vereinfachen',
+                quickSummarize: 'Zusammenfassen',
+                suggestion1Prompt: 'Erkläre künstliche Intelligenz einfach',
+                suggestion2Prompt: 'Schreibe Code für ein einfaches Spiel in Python',
+                suggestion3Prompt: 'Hilf mir eine kurze Geschichte zu schreiben',
+                systemPromptBase: `Du bist Nova AI, ein intelligenter Assistent von Fathi 2026. Facebook: https://www.facebook.com/profile.php?id=61586299312065`
+            },
+            it: {
+                conversations: 'Conversazioni',
+                newChat: 'Nuova chat',
+                settings: 'Impostazioni',
+                language: 'Lingua',
+                theme: 'Tema',
+                dark: 'Scuro',
+                light: 'Chiaro',
+                aiModel: 'Modello IA',
+                save: 'Salva',
+                welcomeTitle: 'Benvenuto in Nova AI',
+                welcomeDesc: 'Il tuo assistente intelligente. Scegli una modalità.',
+                suggestion1Title: 'Spiegare l\'IA',
+                suggestion1Desc: 'Impara le basi dell\'IA',
+                suggestion2Title: 'Programmare un gioco',
+                suggestion2Desc: 'Crea un semplice gioco in Python',
+                suggestion3Title: 'Scrittura creativa',
+                suggestion3Desc: 'Ottieni aiuto per scrivere',
+                inputPlaceholder: 'Scrivi il tuo messaggio...',
+                copy: 'Copia',
+                copied: 'Copiato',
+                copyCode: 'Copia codice',
+                settingsSaved: 'Impostazioni salvate',
+                noConversations: 'Nessuna conversazione',
+                modeProgrammer: 'Programmatore',
+                modeWriter: 'Scrittore',
+                modeTeacher: 'Insegnante',
+                modeFriend: 'Amico',
+                quickExplain: 'Spiegare di più',
+                quickExample: 'Altro esempio',
+                quickSimplify: 'Semplificare',
+                quickSummarize: 'Riassumere',
+                suggestion1Prompt: 'Spiega l\'intelligenza artificiale in modo semplice',
+                suggestion2Prompt: 'Scrivi codice per un semplice gioco in Python',
+                suggestion3Prompt: 'Aiutami a scrivere una breve storia',
+                systemPromptBase: `Sei Nova AI, un assistente intelligente progettato da Fathi nel 2026. Facebook: https://www.facebook.com/profile.php?id=61586299312065`
+            },
+            pt: {
+                conversations: 'Conversas',
+                newChat: 'Nova conversa',
+                settings: 'Configurações',
+                language: 'Idioma',
+                theme: 'Tema',
+                dark: 'Escuro',
+                light: 'Claro',
+                aiModel: 'Modelo IA',
+                save: 'Salvar',
+                welcomeTitle: 'Bem-vindo ao Nova AI',
+                welcomeDesc: 'Seu assistente inteligente. Escolha um modo.',
+                suggestion1Title: 'Explicar IA',
+                suggestion1Desc: 'Aprenda o básico de IA',
+                suggestion2Title: 'Programar um jogo',
+                suggestion2Desc: 'Criar um jogo simples em Python',
+                suggestion3Title: 'Escrita criativa',
+                suggestion3Desc: 'Obter ajuda para escrever',
+                inputPlaceholder: 'Digite sua mensagem...',
+                copy: 'Copiar',
+                copied: 'Copiado',
+                copyCode: 'Copiar código',
+                settingsSaved: 'Configurações salvas',
+                noConversations: 'Sem conversas',
+                modeProgrammer: 'Programador',
+                modeWriter: 'Escritor',
+                modeTeacher: 'Professor',
+                modeFriend: 'Amigo',
+                quickExplain: 'Explicar mais',
+                quickExample: 'Outro exemplo',
+                quickSimplify: 'Simplificar',
+                quickSummarize: 'Resumir',
+                suggestion1Prompt: 'Explique inteligência artificial de forma simples',
+                suggestion2Prompt: 'Escreva código para um jogo simples em Python',
+                suggestion3Prompt: 'Ajude-me a escrever uma história curta',
+                systemPromptBase: `Você é o Nova AI, um assistente inteligente projetado por Fathi em 2026. Facebook: https://www.facebook.com/profile.php?id=61586299312065`
+            },
+            ru: {
+                conversations: 'Диалоги',
+                newChat: 'Новый чат',
+                settings: 'Настройки',
+                language: 'Язык',
+                theme: 'Тема',
+                dark: 'Тёмная',
+                light: 'Светлая',
+                aiModel: 'Модель ИИ',
+                save: 'Сохранить',
+                welcomeTitle: 'Добро пожаловать в Nova AI',
+                welcomeDesc: 'Ваш умный помощник. Выберите режим.',
+                suggestion1Title: 'Объяснить ИИ',
+                suggestion1Desc: 'Изучите основы ИИ',
+                suggestion2Title: 'Создать игру',
+                suggestion2Desc: 'Простая игра на Python',
+                suggestion3Title: 'Творческое письмо',
+                suggestion3Desc: 'Помощь в написании',
+                inputPlaceholder: 'Напишите сообщение...',
+                copy: 'Копировать',
+                copied: 'Скопировано',
+                copyCode: 'Копировать код',
+                settingsSaved: 'Настройки сохранены',
+                noConversations: 'Нет диалогов',
+                modeProgrammer: 'Программист',
+                modeWriter: 'Писатель',
+                modeTeacher: 'Учитель',
+                modeFriend: 'Друг',
+                quickExplain: 'Объяснить больше',
+                quickExample: 'Другой пример',
+                quickSimplify: 'Упростить',
+                quickSummarize: 'Резюмировать',
+                suggestion1Prompt: 'Объясните искусственный интеллект просто',
+                suggestion2Prompt: 'Напишите код для простой игры на Python',
+                suggestion3Prompt: 'Помогите мне написать короткий рассказ',
+                systemPromptBase: `Вы - Nova AI, интеллектуальный помощник, разработанный Фати в 2026 году. Facebook: https://www.facebook.com/profile.php?id=61586299312065`
+            },
+            zh: {
+                conversations: '对话',
+                newChat: '新对话',
+                settings: '设置',
+                language: '语言',
+                theme: '主题',
+                dark: '深色',
+                light: '浅色',
+                aiModel: 'AI模型',
+                save: '保存',
+                welcomeTitle: '欢迎使用 Nova AI',
+                welcomeDesc: '您的智能助手。选择一个模式。',
+                suggestion1Title: '解释AI',
+                suggestion1Desc: '学习AI基础知识',
+                suggestion2Title: '编写游戏',
+                suggestion2Desc: '用Python创建简单游戏',
+                suggestion3Title: '创意写作',
+                suggestion3Desc: '获取写作帮助',
+                inputPlaceholder: '输入您的消息...',
+                copy: '复制',
+                copied: '已复制',
+                copyCode: '复制代码',
+                settingsSaved: '设置已保存',
+                noConversations: '没有对话',
+                modeProgrammer: '程序员',
+                modeWriter: '作家',
+                modeTeacher: '教师',
+                modeFriend: '朋友',
+                quickExplain: '解释更多',
+                quickExample: '另一个例子',
+                quickSimplify: '简化',
+                quickSummarize: '总结',
+                suggestion1Prompt: '简单地解释人工智能',
+                suggestion2Prompt: '用Python写一个简单游戏的代码',
+                suggestion3Prompt: '帮我写一个短篇故事',
+                systemPromptBase: `你是Nova AI，一个由法蒂在2026年设计的智能助手。Facebook: https://www.facebook.com/profile.php?id=61586299312065`
+            },
+            ja: {
+                conversations: '会話',
+                newChat: '新しいチャット',
+                settings: '設定',
+                language: '言語',
+                theme: 'テーマ',
+                dark: 'ダーク',
+                light: 'ライト',
+                aiModel: 'AIモデル',
+                save: '保存',
+                welcomeTitle: 'Nova AIへようこそ',
+                welcomeDesc: 'あなたのインテリジェントアシスタント。モードを選択してください。',
+                suggestion1Title: 'AIを説明',
+                suggestion1Desc: 'AIの基本を学ぶ',
+                suggestion2Title: 'ゲームを作成',
+                suggestion2Desc: 'Pythonで簡単なゲームを作成',
+                suggestion3Title: '創作活動',
+                suggestion3Desc: '執筆のサポートを受ける',
+                inputPlaceholder: 'メッセージを入力...',
+                copy: 'コピー',
+                copied: 'コピーしました',
+                copyCode: 'コードをコピー',
+                settingsSaved: '設定を保存しました',
+                noConversations: '会話なし',
+                modeProgrammer: 'プログラマー',
+                modeWriter: '作家',
+                modeTeacher: '教師',
+                modeFriend: '友達',
+                quickExplain: 'もっと説明',
+                quickExample: '別の例',
+                quickSimplify: '簡略化',
+                quickSummarize: '要約',
+                suggestion1Prompt: '人工知能を簡単に説明してください',
+                suggestion2Prompt: 'Pythonで簡単なゲームのコードを書いて',
+                suggestion3Prompt: '短編小説を書くのを手伝って',
+                systemPromptBase: `あなたはNova AIです。2026年にファティによって設計されました。Facebook: https://www.facebook.com/profile.php?id=61586299312065`
+            }
+        };
+        
+        let state = {
+            lang: localStorage.getItem('nova_lang') || 'ar',
+            theme: localStorage.getItem('nova_theme') || 'dark',
+            model: localStorage.getItem('nova_model') || 'llama-3.3-70b-versatile',
+            mode: localStorage.getItem('nova_mode') || 'programmer',
+            conversations: JSON.parse(localStorage.getItem('nova_conversations') || '[]'),
+            currentConvId: null
+        };
+        
+        let isLoading = false;
+        
+        const $ = (id) => document.getElementById(id);
+        
+        const elements = {
+            sidebar: $('sidebar'),
+            sidebarOverlay: $('sidebar-overlay'),
+            sidebarClose: $('sidebar-close'),
+            sidebarBtn: $('sidebar-btn'),
+            newConvBtn: $('new-conv-btn'),
+            convList: $('conv-list'),
+            settingsModal: $('settings-modal'),
+            settingsBtn: $('settings-btn'),
+            settingsClose: $('settings-close'),
+            langSelect: $('lang-select'),
+            themeDark: $('theme-dark'),
+            themeLight: $('theme-light'),
+            settingsModel: $('settings-model'),
+            saveSettings: $('save-settings'),
+            messagesArea: $('messages-area'),
+            welcome: $('welcome'),
+            suggestions: $('suggestions'),
+            input: $('input'),
+            sendBtn: $('send-btn'),
+            toast: $('toast'),
+            toastText: $('toast-text'),
+            logoIcon: $('logo-icon'),
+            modeProgrammer: $('mode-programmer'),
+            modeWriter: $('mode-writer'),
+            modeTeacher: $('mode-teacher'),
+            modeFriend: $('mode-friend')
+        };
+        
+        function t(key) {
+            return TRANSLATIONS[state.lang]?.[key] || TRANSLATIONS.ar[key] || key;
+        }
+        
+        function updateLanguage() {
+            const dir = ['ar', 'he', 'fa', 'ur'].includes(state.lang) ? 'rtl' : 'ltr';
+            document.documentElement.setAttribute('dir', dir);
+            document.documentElement.setAttribute('lang', state.lang);
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+            
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+            
+            document.querySelectorAll('.suggestion').forEach(el => {
+                const key = el.getAttribute('data-prompt-key');
+                el.dataset.prompt = t(key + 'Prompt');
+            });
+        }
+        
+        function updateTheme() {
+            document.documentElement.setAttribute('data-theme', state.theme);
+            elements.themeDark.classList.toggle('active', state.theme === 'dark');
+            elements.themeLight.classList.toggle('active', state.theme === 'light');
+        }
+        
+        function updateMode() {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.mode === state.mode);
+            });
+            
+            const modeColor = AI_MODES[state.mode]?.color || '#10b981';
+            elements.logoIcon.style.background = `linear-gradient(135deg, ${modeColor} 0%, #3b82f6 100%)`;
+        }
+        
+        function getSystemPrompt() {
+            const modePrompt = AI_MODES[state.mode]?.systemPrompt || '';
+            const basePrompt = t('systemPromptBase');
+            return `${basePrompt}\n\n${modePrompt}`;
+        }
+        
+        function showToast(msg) {
+            elements.toastText.textContent = msg;
+            elements.toast.classList.add('show');
+            setTimeout(() => elements.toast.classList.remove('show'), 2500);
+        }
+        
+        function saveConversations() {
+            localStorage.setItem('nova_conversations', JSON.stringify(state.conversations));
+        }
+        
+        function getCurrentConv() {
+            return state.conversations.find(c => c.id === state.currentConvId);
+        }
+        
+        function createConv(title) {
+            const conv = {
+                id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+                title: title || t('newChat'),
+                messages: [],
+                createdAt: Date.now()
+            };
+            state.conversations.unshift(conv);
+            saveConversations();
+            return conv;
+        }
+        
+        function renderConvList() {
+            if (state.conversations.length === 0) {
+                elements.convList.innerHTML = `<div style="text-align:center; padding:30px; color:var(--fg-muted); font-size:0.9rem;">${t('noConversations')}</div>`;
+                return;
+            }
+            
+            elements.convList.innerHTML = state.conversations.map(conv => `
+                <div class="conv-item ${conv.id === state.currentConvId ? 'active' : ''}" data-conv-id="${conv.id}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span class="conv-title">${conv.title}</span>
+                    <button class="conv-delete" data-delete-id="${conv.id}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                </div>
+            `).join('');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function formatText(text) {
+            text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (match, lang, code) => {
+                const langDisplay = lang || 'code';
+                const codeId = 'code-' + Math.random().toString(36).substr(2, 9);
+                return `<div class="code-block">
+                    <div class="code-header">
+                        <div class="code-lang-badge">
+                            <div class="code-dots">
+                                <div class="code-dot"></div>
+                                <div class="code-dot"></div>
+                                <div class="code-dot"></div>
+                            </div>
+                            <span class="code-lang">${escapeHtml(langDisplay)}</span>
+                        </div>
+                        <button class="code-copy-btn" data-code-id="${codeId}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>${t('copyCode')}</span>
+                        </button>
+                    </div>
+                    <div class="code-content">
+                        <code id="${codeId}">${escapeHtml(code.trim())}</code>
+                    </div>
+                </div>`;
+            });
+            
+            text = text.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+            text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/\n/g, '<br>');
+            
+            return text;
+        }
+        
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString(state.lang === 'ar' ? 'ar-SA' : 'en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        function addMessageToUI(role, content) {
+            const isUser = role === 'user';
+            const div = document.createElement('div');
+            div.className = `msg ${isUser ? 'user' : 'ai'}`;
+            
+            let html = `
+                <div class="bubble">
+                    ${formatText(content)}
+                    <div class="msg-time">${getCurrentTime()}</div>
+            `;
+            
+            if (!isUser) {
+                html += `
+                    <div class="quick-replies">
+                        <button class="quick-reply-btn" data-action="explain">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                            ${t('quickExplain')}
+                        </button>
+                        <button class="quick-reply-btn" data-action="example">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                                <polyline points="2 17 12 22 22 17"></polyline>
+                                <polyline points="2 12 12 17 22 12"></polyline>
+                            </svg>
+                            ${t('quickExample')}
+                        </button>
+                        <button class="quick-reply-btn" data-action="simplify">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="4 14 10 14 10 20"></polyline>
+                                <polyline points="20 10 14 10 14 4"></polyline>
+                                <line x1="14" y1="10" x2="21" y2="3"></line>
+                                <line x1="3" y1="21" x2="10" y2="14"></line>
+                            </svg>
+                            ${t('quickSimplify')}
+                        </button>
+                        <button class="quick-reply-btn" data-action="summarize">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="8" y1="6" x2="21" y2="6"></line>
+                                <line x1="8" y1="12" x2="21" y2="12"></line>
+                                <line x1="8" y1="18" x2="21" y2="18"></line>
+                                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                            </svg>
+                            ${t('quickSummarize')}
+                        </button>
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            div.innerHTML = html;
+            elements.messagesArea.appendChild(div);
+            elements.messagesArea.scrollTop = elements.messagesArea.scrollHeight;
+        }
+        
+        function renderMessages(messages) {
+            elements.messagesArea.innerHTML = '';
+            elements.messagesArea.appendChild(elements.welcome);
+            
+            if (!messages || messages.length === 0) {
+                elements.welcome.style.display = 'flex';
+                return;
+            }
+            
+            elements.welcome.style.display = 'none';
+            messages.forEach(msg => addMessageToUI(msg.role, msg.content));
+        }
+        
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'msg ai';
+            div.id = 'typing-msg';
+            div.innerHTML = `
+                <div class="bubble">
+                    <div class="typing-bubble">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            elements.messagesArea.appendChild(div);
+            elements.messagesArea.scrollTop = elements.messagesArea.scrollHeight;
+        }
+        
+        function hideTyping() {
+            $('typing-msg')?.remove();
+        }
+        
+        async function sendToAI(userMsg) {
+            if (isLoading) return;
+            isLoading = true;
+            
+            elements.welcome.style.display = 'none';
+            
+            let conv = getCurrentConv();
+            if (!conv) {
+                conv = createConv(userMsg.substring(0, 35) + (userMsg.length > 35 ? '...' : ''));
+                state.currentConvId = conv.id;
+                renderConvList();
+            }
+            
+            conv.messages.push({ role: 'user', content: userMsg });
+            saveConversations();
+            addMessageToUI('user', userMsg);
+            
+            showTyping();
+            elements.sendBtn.disabled = true;
+            
+            try {
+                const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${CONFIG.apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: state.model,
+                        messages: [
+                            { role: 'system', content: getSystemPrompt() },
+                            ...conv.messages
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 4096
+                    })
+                });
+                
+                if (!res.ok) throw new Error('API Error');
+                
+                const data = await res.json();
+                const aiReply = data.choices[0].message.content;
+                
+                conv.messages.push({ role: 'assistant', content: aiReply });
+                
+                if (conv.messages.length === 2) {
+                    conv.title = userMsg.substring(0, 35) + (userMsg.length > 35 ? '...' : '');
+                    renderConvList();
+                }
+                
+                saveConversations();
+                hideTyping();
+                addMessageToUI('assistant', aiReply);
+                
+            } catch (err) {
+                hideTyping();
+                showToast('Error: ' + err.message);
+            }
+            
+            isLoading = false;
+        }
+        
+        function handleSend() {
+            const text = elements.input.value.trim();
+            if (!text || isLoading) return;
+            
+            elements.input.value = '';
+            elements.input.style.height = 'auto';
+            elements.sendBtn.disabled = true;
+            
+            sendToAI(text);
+        }
+        
+        function handleQuickReply(action, lastMessage) {
+            const followUps = {
+                explain: 'اشرح لي أكثر ما ذكرته سابقاً',
+                example: 'أعطني مثالاً آخر على ما ذكرته',
+                simplify: 'بسط لي ما ذكرته سابقاً',
+                summarize: 'لخص لي ما ذكرته باختصار'
+            };
+            
+            sendToAI(followUps[action]);
+        }
+        
+        elements.sidebarBtn.addEventListener('click', () => {
+            elements.sidebar.classList.add('active');
+            elements.sidebarOverlay.classList.add('active');
+        });
+        
+        elements.sidebarClose.addEventListener('click', () => {
+            elements.sidebar.classList.remove('active');
+            elements.sidebarOverlay.classList.remove('active');
+        });
+        
+        elements.sidebarOverlay.addEventListener('click', () => {
+            elements.sidebar.classList.remove('active');
+            elements.sidebarOverlay.classList.remove('active');
+        });
+        
+        elements.newConvBtn.addEventListener('click', () => {
+            state.currentConvId = null;
+            renderConvList();
+            renderMessages([]);
+            elements.input.value = '';
+            elements.sidebar.classList.remove('active');
+            elements.sidebarOverlay.classList.remove('active');
+        });
+        
+        elements.convList.addEventListener('click', (e) => {
+            const deleteBtn = e.target.closest('[data-delete-id]');
+            if (deleteBtn) {
+                const id = deleteBtn.dataset.deleteId;
+                state.conversations = state.conversations.filter(c => c.id !== id);
+                if (state.currentConvId === id) {
+                    state.currentConvId = null;
+                    renderMessages([]);
+                }
+                saveConversations();
+                renderConvList();
+                return;
+            }
+            
+            const convItem = e.target.closest('[data-conv-id]');
+            if (convItem) {
+                state.currentConvId = convItem.dataset.convId;
+                const conv = getCurrentConv();
+                renderMessages(conv?.messages || []);
+                renderConvList();
+                elements.sidebar.classList.remove('active');
+                elements.sidebarOverlay.classList.remove('active');
+            }
+        });
+        
+        elements.settingsBtn.addEventListener('click', () => {
+            elements.langSelect.value = state.lang;
+            elements.settingsModel.value = state.model;
+            elements.settingsModal.classList.add('active');
+        });
+        
+        elements.settingsClose.addEventListener('click', () => {
+            elements.settingsModal.classList.remove('active');
+        });
+        
+        elements.settingsModal.addEventListener('click', (e) => {
+            if (e.target === elements.settingsModal) {
+                elements.settingsModal.classList.remove('active');
+            }
+        });
+        
+        elements.themeDark.addEventListener('click', () => {
+            state.theme = 'dark';
+            updateTheme();
+        });
+        
+        elements.themeLight.addEventListener('click', () => {
+            state.theme = 'light';
+            updateTheme();
+        });
+        
+        elements.saveSettings.addEventListener('click', () => {
+            state.lang = elements.langSelect.value;
+            state.model = elements.settingsModel.value;
+            
+            localStorage.setItem('nova_lang', state.lang);
+            localStorage.setItem('nova_theme', state.theme);
+            localStorage.setItem('nova_model', state.model);
+            
+            updateLanguage();
+            showToast(t('settingsSaved'));
+            elements.settingsModal.classList.remove('active');
+        });
+        
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.mode = btn.dataset.mode;
+                localStorage.setItem('nova_mode', state.mode);
+                updateMode();
+            });
+        });
+        
+        elements.input.addEventListener('input', () => {
+            elements.sendBtn.disabled = !elements.input.value.trim() || isLoading;
+            elements.input.style.height = 'auto';
+            elements.input.style.height = Math.min(elements.input.scrollHeight, 100) + 'px';
+        });
+        
+        elements.input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+        
+        elements.sendBtn.addEventListener('click', handleSend);
+        
+        elements.suggestions.addEventListener('click', (e) => {
+            const suggestion = e.target.closest('.suggestion');
+            if (suggestion) {
+                elements.input.value = suggestion.dataset.prompt;
+                elements.sendBtn.disabled = false;
+                handleSend();
+            }
+        });
+        
+        elements.messagesArea.addEventListener('click', (e) => {
+            const quickReplyBtn = e.target.closest('.quick-reply-btn');
+            if (quickReplyBtn) {
+                const action = quickReplyBtn.dataset.action;
+                const conv = getCurrentConv();
+                const lastAiMessage = [...(conv?.messages || [])].reverse().find(m => m.role === 'assistant');
+                if (lastAiMessage) {
+                    handleQuickReply(action, lastAiMessage.content);
+                }
+                return;
+            }
+            
+            const codeCopyBtn = e.target.closest('.code-copy-btn');
+            if (codeCopyBtn) {
+                const codeId = codeCopyBtn.dataset.codeId;
+                const codeElement = $(codeId);
+                if (codeElement) {
+                    const code = codeElement.textContent;
+                    navigator.clipboard.writeText(code).then(() => {
+                        const btn = codeCopyBtn;
+                        btn.classList.add('copied');
+                        btn.innerHTML = `
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                            <span>${t('copied')}</span>
+                        `;
+                        
+                        setTimeout(() => {
+                            btn.classList.remove('copied');
+                            btn.innerHTML = `
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span>${t('copyCode')}</span>
+                            `;
+                        }, 2000);
+                    });
+                }
+                return;
+            }
+        });
+        
+        function init() {
+            updateLanguage();
+            updateTheme();
+            updateMode();
+            renderConvList();
+            elements.input.focus();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
